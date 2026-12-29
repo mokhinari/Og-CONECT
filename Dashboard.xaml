@@ -1,0 +1,643 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+      Name="Root" FlowDirection="LeftToRight" TextElement.Foreground="#F5F5FF"
+      TextElement.FontSize="15" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <Grid.Resources>
+    <SolidColorBrush x:Key="Muted" Color="#ACACC2"/>
+    <SolidColorBrush x:Key="Indigo" Color="#B4B6FF"/>
+    <SolidColorBrush x:Key="Stroke" Color="#333342"/>
+    <LinearGradientBrush x:Key="Surface" StartPoint="0.1,0" EndPoint="0.9,1">
+      <GradientStop Color="#FF121F34" Offset="0"/>
+      <GradientStop Color="#FF0D1728" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Primary" StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#5761FF" Offset="0"/>
+      <GradientStop Color="#5433DF" Offset="1"/>
+    </LinearGradientBrush>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="#F5F5FF"/>
+      <Setter Property="Background" Value="#1B2C45"/>
+      <Setter Property="BorderBrush" Value="#2E445F"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" 
+                    BorderThickness="1" CornerRadius="11" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#A3A1FF"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#C6C8FF"/></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value="0.7"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value="0.45"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="Foreground" Value="#CCCCE4"/>
+    </Style>
+    <Style x:Key="WindowAction" TargetType="Button" BasedOn="{StaticResource IconButton}">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Width" Value="35"/>
+      <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+      <Setter Property="FontSize" Value="17"/>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="#0A1526"/>
+      <Setter Property="BorderBrush" Value="#314564"/>
+      <Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="Foreground" Value="#F2F1FF"/>
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="SelectionBrush" Value="#7771EA"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="Field" CornerRadius="12" Background="{TemplateBinding Background}"
+                    BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
+              <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#8585FF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ListBox">
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBox">
+            <ScrollViewer CanContentScroll="True" Focusable="False" Background="Transparent"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <ItemsPresenter/>
+            </ScrollViewer>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="#F6F6FF"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True"/>
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/>
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+    </Style>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="#F5F5FF"/>
+      <Setter Property="FontFamily" Value="Segoe UI"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Name="Outline" Background="#0A1526" BorderBrush="#314564" BorderThickness="1" CornerRadius="11">
+                      <Path Stroke="#BCBCDC" StrokeThickness="1.6" Margin="0,0,13,0" Data="M0,0 L5,5 L10,0" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Outline" Property="BorderBrush" Value="#8985F8"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <TextBlock Text="{TemplateBinding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" IsHitTestVisible="False" Margin="12,0,33,0"/>
+              <Popup Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False">
+                <Border MinWidth="{Binding ActualWidth, ElementName=Toggle}" MaxHeight="230" CornerRadius="10" BorderThickness="1" BorderBrush="#4B4B66" Padding="5" Background="#232334">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border Name="Item" Padding="10,5" Background="Transparent" CornerRadius="6"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#424071"/></Trigger>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#565197"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="PasswordBox">
+      <Setter Property="Foreground" Value="#F5F5FF"/>
+      <Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="PasswordBox">
+            <Border Name="Field" Background="#0A1526" BorderBrush="#314564" BorderThickness="1" CornerRadius="11" Padding="12,0">
+              <ScrollViewer Name="PART_ContentHost"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#8585FF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="3" Margin="2,0,0,0" Background="#54546F"/></ControlTemplate></Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="Margin" Value="0,0,4,8"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border Name="Row" Background="#132138" BorderBrush="#233955" BorderThickness="1" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#232333"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="#1E325B"/>
+                <Setter TargetName="Row" Property="BorderBrush" Value="#6489FF"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#C2C1FF"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="BorderBrush" Value="#253A55"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Background" Value="{StaticResource Surface}"/>
+      <Setter Property="CornerRadius" Value="24"/>
+    </Style>
+    <Style x:Key="Heading" TargetType="TextBlock">
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="FlowDirection" Value="RightToLeft"/>
+      <Setter Property="FontSize" Value="22"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FlowDirection" Value="RightToLeft"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="LineIcon" TargetType="Path">
+      <Setter Property="Stroke" Value="#CDCCEB"/>
+      <Setter Property="StrokeThickness" Value="1.6"/>
+      <Setter Property="StrokeStartLineCap" Value="Round"/>
+      <Setter Property="StrokeEndLineCap" Value="Round"/>
+      <Setter Property="StrokeLineJoin" Value="Round"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.Background>
+    <RadialGradientBrush Center="0.76,0.05" GradientOrigin="0.76,0.05" RadiusX="0.91" RadiusY="1.07">
+      <GradientStop Color="#112A40" Offset="0"/>
+      <GradientStop Color="#0B1424" Offset="0.54"/>
+      <GradientStop Color="#080F1E" Offset="1"/>
+    </RadialGradientBrush>
+  </Grid.Background>
+  <Grid Margin="21,0,21,17" Name="Workspace">
+    <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Grid Name="TitleArea" Background="Transparent">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button Name="CloseApp" Style="{StaticResource WindowAction}" ToolTip="بستن" AutomationProperties.Name="بستن">
+          <Path Style="{StaticResource LineIcon}" Data="M1,1 L13,13 M13,1 L1,13"/>
+        </Button>
+        <Button Name="MaximizeApp" Style="{StaticResource WindowAction}" ToolTip="تغییر اندازه" AutomationProperties.Name="تغییر اندازه">
+          <Path Style="{StaticResource LineIcon}" Data="M1,1 H13 V13 H1 Z"/>
+        </Button>
+        <Button Name="MinimizeApp" Style="{StaticResource WindowAction}" ToolTip="کوچک کردن" AutomationProperties.Name="کوچک کردن">
+          <Path Style="{StaticResource LineIcon}" Data="M1,7 H13"/>
+        </Button>
+        <Border Width="1" Height="24" Background="#373748" Margin="12,0,14,0"/>
+        <Button Name="ShowSettings" FlowDirection="RightToLeft" Background="#122238" Padding="9,7" Margin="0,0,10,0"
+                ToolTip="تنظیمات مسیریابی (Ctrl+,)" AutomationProperties.Name="تنظیمات مسیریابی" AutomationProperties.AcceleratorKey="Ctrl+,">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource LineIcon}" Stroke="#ABA6FF" Data="M1,4 H5 M11,4 H21 M1,12 H12 M18,12 H21 M1,20 H4 M10,20 H21 M5,4 A3,3 0 1 0 11,4 A3,3 0 1 0 5,4 M12,12 A3,3 0 1 0 18,12 A3,3 0 1 0 12,12 M4,20 A3,3 0 1 0 10,20 A3,3 0 1 0 4,20"/>
+            <TextBlock Text="تنظیمات" Margin="9,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button Name="ShowDiagnostics" FlowDirection="RightToLeft" Background="#122238" Padding="9,7">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource LineIcon}" Stroke="#ABA6FF" Data="M0,11 H5 L9,2 L14,19 L17,11 H22"/>
+            <TextBlock Text="عیب‌یابی" Margin="9,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button Name="ShowAbout" FlowDirection="RightToLeft" Background="#122238" Padding="9,7" Margin="10,0,0,0"
+                ToolTip="دربارهٔ ما (F1)" AutomationProperties.Name="دربارهٔ ما" AutomationProperties.AcceleratorKey="F1">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource LineIcon}" Stroke="#ABA6FF" Data="M19,10 A9,9 0 1 1 1,10 A9,9 0 1 1 19,10 M10,9 V14 M10,5.7 V6"/>
+            <TextBlock Text="دربارهٔ ما" Margin="9,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button Name="ShowUpdates" FlowDirection="RightToLeft" Background="#122238" Padding="9,7" Margin="10,0,0,0"
+                ToolTip="بررسی و نصب نسخهٔ جدید" AutomationProperties.Name="به‌روزرسانی">
+          <StackPanel Orientation="Horizontal">
+            <Path Style="{StaticResource LineIcon}" Stroke="#ABA6FF" Data="M10,1 V14 M5,9 L10,14 L15,9 M1,14 V19 H19 V14"/>
+            <TextBlock Text="به‌روزرسانی" Margin="9,0,0,0"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      <StackPanel Name="Brand" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <TextBlock Text="Og CONECT" VerticalAlignment="Center" Margin="0,0,13,0"
+                   FontFamily="Segoe UI Semibold" FontSize="23"/>
+        <Rectangle Name="HeaderLogo" Width="47" Height="47" RadiusX="10" RadiusY="10" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Og CONECT"/>
+      </StackPanel>
+    </Grid>
+    <Grid Grid.Row="1">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="12"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <Border CornerRadius="20" BorderBrush="#344976" BorderThickness="1">
+        <Border.Background><LinearGradientBrush StartPoint="0,0.75" EndPoint="1,0.32"><GradientStop Color="#30246D" Offset="0"/><GradientStop Color="#172644" Offset="0.55"/><GradientStop Color="#0E2635" Offset="1"/></LinearGradientBrush></Border.Background>
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="126"/><RowDefinition Height="56"/></Grid.RowDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
+          <Grid Grid.Column="2" Name="Field">
+            <Ellipse Width="122" Height="122"><Ellipse.Fill><RadialGradientBrush><GradientStop x:Name="Glow" Color="#99534AF2" Offset="0.30"/><GradientStop Color="#006366F1" Offset="1"/></RadialGradientBrush></Ellipse.Fill></Ellipse>
+            <Ellipse Name="Pulse" Width="111" Height="111" StrokeDashArray="1 3" StrokeThickness="2" Opacity="0.8"/>
+            <Button Name="Connect" Width="96" Height="96" ToolTip="اتصال" AutomationProperties.Name="اتصال" Background="{StaticResource Primary}">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Grid>
+                        <Ellipse Name="Disc" Fill="{TemplateBinding Background}" Stroke="#C5C6FF" StrokeThickness="1.3"/>
+                        <Ellipse Name="Sheen" Opacity="0.1" Fill="White"/>
+                        <Viewbox Width="39" Height="39"><Path Data="M31,0 L31,30 M14,9 A29,29 0 1 0 48,9" Stroke="White" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="5.5" HorizontalAlignment="Center" VerticalAlignment="Center"/></Viewbox>
+                      </Grid>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Sheen" Property="Opacity" Value="0.22"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Sheen" Property="Opacity" Value="0"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Disc" Property="StrokeThickness" Value="4"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Disc" Property="Opacity" Value="0.5"/></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+          </Grid>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" FlowDirection="RightToLeft" Margin="0,0,0,0">
+            <StackPanel Orientation="Horizontal"><Ellipse Name="StatusDot" Width="8" Height="8" Fill="#89DCFF" Margin="0,0,7,0"/><TextBlock Name="Status" Text="قطع" FontSize="14" Foreground="#9DBAFF"/></StackPanel>
+            <TextBlock Name="Action" FontWeight="Bold" FontSize="22" Margin="0,2"/>
+            <TextBlock Name="Health" Style="{StaticResource Hint}" Foreground="#C6D7EE" FontSize="13" MaxHeight="44" TextTrimming="CharacterEllipsis"/>
+            <ProgressBar Name="Progress" IsIndeterminate="True" Visibility="Hidden" Height="3" Foreground="#6DF3EE" Background="#292940" Margin="0,3,0,0"/>
+          </StackPanel>
+          <Grid Margin="24,16,24,14">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="138"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Canvas Name="Wave" Opacity="0.5" IsHitTestVisible="False" Margin="0,58,0,0" ClipToBounds="True"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,0,16">
+              <TextBlock Text="مدت اتصال" HorizontalAlignment="Center" Style="{StaticResource Hint}"/>
+              <TextBlock Name="Elapsed" Text="00:00:00" FontFamily="Consolas" FontWeight="Bold" Foreground="#7EF5FF" FontSize="23" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+            </StackPanel>
+            <Border Grid.Column="1" BorderBrush="#425071" BorderThickness="1,0,1,0" Margin="14,14,0,14" Padding="12,0">
+              <StackPanel VerticalAlignment="Center" FlowDirection="RightToLeft">
+                <TextBlock Text="سرور انتخاب‌شده" Style="{StaticResource Hint}"/>
+                <DockPanel Margin="0,4,0,0"><Image Name="CurrentFlag" Width="24" Height="16" Margin="0,0,7,0" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Name="Current" FontSize="17" FontWeight="Bold" TextTrimming="CharacterEllipsis"/></DockPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <Border Grid.Row="1" Grid.ColumnSpan="3" CornerRadius="0,0,20,20" Background="#53101323" Padding="15,8">
+            <DockPanel>
+              <Button Name="QuickTunnel" Content="تونل سراسری" FlowDirection="RightToLeft" ToolTip="برای تونل سراسری، ویندوز هنگام اتصال اجازهٔ مدیر می‌خواهد." MinWidth="154" Padding="9,3"/>
+              <TextBlock Text="مسیر ترافیک" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#BECDE4" Margin="18,0,8,0" FontSize="14"/>
+              <Grid Name="QuickRoutes" HorizontalAlignment="Right" FlowDirection="RightToLeft">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Button Name="QuickProxy" MinWidth="135" Padding="12,3" FontSize="14" ToolTip="همه از پراکسی، مگر اینکه قانون دیگری داشته باشند"/>
+                <Button Name="QuickIran" Grid.Column="1" MinWidth="120" Margin="6,0" Padding="12,3" FontSize="14" ToolTip="ایران مستقیم، بقیه پراکسی"/>
+                <Button Name="QuickDirect" Grid.Column="2" MinWidth="150" Padding="12,3" FontSize="14" ToolTip="فقط مقصدهای فهرست پراکسی و آزمون اتصال از سرور می‌گذرند"/>
+              </Grid>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </Border>
+      <Border Grid.Row="2" Style="{StaticResource Card}" Padding="18,13,14,10">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,4,6">
+            <Button Name="QuickPaste" Content="افزودن و اتصال" Background="{StaticResource Primary}" FontWeight="Bold" Padding="14,6" ToolTip="خواندن لینک کپی‌شده و اتصال به اولین سرور"/>
+            <Button Name="OpenImport" Content="افزودن  ＋" Margin="6,0,0,0" Padding="12,6" ToolTip="لینک اشتراک یا ورود دستی"/>
+            <Button Name="ScanQR" Content="▦  QR" FontFamily="Segoe UI Semibold" Padding="11,5" Margin="6,0,0,0" ToolTip="خواندن کد QR از فایل تصویر"/>
+            <Button Name="Refresh" Content="↻" FontSize="19" Padding="10,0" Margin="6,0,0,0" ToolTip="تازه‌سازی اشتراک‌ها"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Border CornerRadius="7" Margin="0,0,9,0" Background="#273658" Padding="9,0"><TextBlock Name="ServerCount" Foreground="#A4DDFF"/></Border>
+              <TextBlock Text="سرورها" Style="{StaticResource Heading}" FontSize="20"/>
+            </StackPanel>
+            <Grid Name="SearchBar" Height="37" Margin="16,0">
+            <TextBox Name="Search" FlowDirection="RightToLeft" Padding="40,3,12,3" AutomationProperties.Name="جست‌وجوی سرورها"/>
+            <TextBlock Name="SearchHint" Text="جست‌وجوی نام، آدرس یا پروتکل" Foreground="#9292A9" FontSize="14" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,42,0"/>
+            <Path Style="{StaticResource LineIcon}" Data="M14,7 A7,7 0 1 1 0,7 A7,7 0 1 1 14,7 M12,12 L18,18" HorizontalAlignment="Right" Stroke="#9F9FB9" Margin="0,0,14,0" IsHitTestVisible="False"/>
+          </Grid>
+          
+          </DockPanel>
+          <StackPanel Name="Filters" Grid.Row="1" Margin="0,2,4,9">
+            <Grid>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" FlowDirection="RightToLeft">
+                <Button Name="AllRows" Content="همه" Padding="13,4" FontSize="13"/>
+                <Button Name="DirectRows" Content="دستی" Padding="12,4" FontSize="13" Margin="5,0"/>
+                <Button Name="SubscriptionRows" Content="اشتراک‌ها" Padding="10,4" FontSize="13"/>
+                <Button Name="StarRows" Content="★  منتخب" Foreground="#FFE1A2" Padding="10,4" FontSize="13" Margin="5,0"/>
+              </StackPanel>
+              <StackPanel HorizontalAlignment="Left" Orientation="Horizontal">
+                <Button Name="ToggleAll" FontSize="13" Padding="8,4" ToolTip="انتخاب یا لغو انتخاب همه (Ctrl+A)"/>
+                <Button Name="PingSelected" Content="پینگ انتخابی" Foreground="#66ECD8" Margin="5,0" Padding="9,4" FontSize="13"/>
+                <Button Name="PingServers" Content="پینگ فهرست" Padding="9,4" FontSize="13"/>
+                <Button Name="SortPing" Content="ترتیب پینگ" Margin="5,0" Padding="9,4" FontSize="13" ToolTip="صعودی، نزولی، ترتیب اولیه"/>
+                <Button Name="SpeedTest" Content="تست سرعت" Padding="9,4" FontSize="13" ToolTip="پس از اتصال، دانلود و آپلود با کلادفلر سنجیده می‌شود. مصرف حدود ۱۲ مگابایت." ToolTipService.ShowOnDisabled="True"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+          <Grid Grid.Row="2">
+          <ListBox Name="Servers" SelectionMode="Extended" AutomationProperties.Name="فهرست سرورها">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid Height="44">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="165"/><ColumnDefinition Width="*"/><ColumnDefinition Width="52"/></Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center" HorizontalAlignment="Left" Width="19" Height="19">
+                      <Ellipse Stroke="#69697D" StrokeThickness="1.5"/>
+                      <Grid Name="Checked" Visibility="Hidden">
+                        <Ellipse Fill="#827DFF"/>
+                        <Path Style="{StaticResource LineIcon}" Stroke="White" StrokeThickness="2" Data="M0,4 L3,7 L9,1"/>
+                      </Grid>
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,8,0" Orientation="Horizontal">
+                    <Border Background="#262636" Padding="8,2" CornerRadius="7">
+                      <TextBlock Text="{Binding Protocol}" Foreground="#C2C4E4" FontSize="11.5" FontFamily="Segoe UI Semibold"/>
+                    </Border>
+                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding Latency}" ToolTip="{Binding PingHint}" HorizontalAlignment="Center" FontSize="12" Foreground="#76E8CE"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                      <DockPanel>
+                        <TextBlock Text="{Binding Star}" DockPanel.Dock="Left" VerticalAlignment="Center" Foreground="#FFCE62" FontSize="18" Margin="12,0"/><TextBlock Text="{Binding Origin}" DockPanel.Dock="Left" Foreground="#ABA9F9" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <TextBlock Text="{Binding Name}" Foreground="#F6F6FF" TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="Bold" FlowDirection="RightToLeft"/>
+                      </DockPanel>
+                      <TextBlock Text="{Binding Endpoint}" TextAlignment="Right" FontFamily="Segoe UI" FontSize="12" Foreground="#AAAAC3" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <Border Grid.Column="3" Width="40" Height="40" CornerRadius="12" HorizontalAlignment="Right" Background="{Binding Tile}">
+                      <Grid>
+                        <TextBlock Text="{Binding Monogram}" TextAlignment="Center" VerticalAlignment="Center" FontSize="14" FontWeight="Bold" Foreground="{Binding Ink}"/>
+                        <Image Source="{Binding Flag}" ToolTip="{Binding Country}" AutomationProperties.Name="{Binding Country}"
+                               Width="31" Height="25" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                      </Grid>
+                    </Border>
+                  </Grid>
+                  <DataTemplate.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                      <Setter TargetName="Checked" Property="Visibility" Value="Visible"/>
+                    </DataTrigger>
+                  </DataTemplate.Triggers>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center"><StackPanel Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <Border Width="54" Height="54" CornerRadius="23" Background="#28263F" Margin="0,0,0,6">
+                <Path Style="{StaticResource LineIcon}" Stroke="#B9B7FF" StrokeThickness="2.3" Data="M2,2 H32 V14 H2 Z M2,21 H32 V33 H2 Z M8,8 H10 M8,27 H10"/>
+              </Border>
+              <TextBlock Name="EmptyTitle" Text="هنوز سروری ندارید" HorizontalAlignment="Center" FontWeight="Bold" FontSize="18"/>
+              <TextBlock Name="EmptyBody" MaxWidth="360" TextAlignment="Center" TextWrapping="Wrap" Text="با افزودن لینک اشتراک شروع کنید." Style="{StaticResource Hint}" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+            <Button Name="FirstPaste" Content="افزودن و اتصال" HorizontalAlignment="Center" Background="{StaticResource Primary}" FontWeight="Bold" FontSize="17" Margin="0,10,0,0" Padding="30,8"/>
+            </StackPanel></Viewbox>
+          </Grid>
+          <DockPanel Grid.Row="3" Margin="0,5,4,0">
+            <Button Name="Manage" Content="مدیریت اشتراک‌ها" Padding="10,5" FontSize="13" DockPanel.Dock="Right"/>
+            <Button Name="More" Content="ابزار سرور  ⋯" FontSize="13" Padding="12,5" Margin="6,0" DockPanel.Dock="Right"/>
+            <Button Name="Edit" Content="ویرایش" Padding="10,5" FontSize="13" DockPanel.Dock="Right"/>
+            <Button Name="Remove" Content="حذف" FlowDirection="RightToLeft" Foreground="#FFA9BB" Margin="6,0" Padding="10,5" FontSize="13" DockPanel.Dock="Right"/>
+            <Button Name="Fastest" Content="⚡  انتخاب سریع‌ترین" Padding="11,5" Foreground="#8DE3FF" FontSize="13" ToolTip="بررسی فهرست و انتخاب سرور با کمترین تأخیر"/>
+            <TextBlock Name="SpeedResult" FontSize="14" FontWeight="Bold" Foreground="#76E8CE" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Grid>
+      </Border>
+    </Grid>
+    <TextBlock Name="Feedback" Grid.Row="2" Style="{StaticResource Hint}" Margin="5,12,5,0" MaxHeight="49" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+    <Border Name="UpdateBanner" Grid.Row="3" Visibility="Collapsed" Margin="0,12,0,0" Background="#292645"
+            BorderBrush="#565084" BorderThickness="1" CornerRadius="14" Padding="14,9" FlowDirection="RightToLeft">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Name="UpdateNotice" VerticalAlignment="Center" Margin="0,0,15,0" TextWrapping="Wrap" FontWeight="Bold"/>
+        <Button Name="GetUpdate" Grid.Column="1" Content="دریافت نسخهٔ جدید" Padding="14,6" Background="{StaticResource Primary}"
+                ToolTip="به‌روزرسانی در همین برنامه"/>
+        <Button Name="DeferUpdate" Grid.Column="2" Content="بعداً" Margin="9,0,0,0" Padding="14,6"
+                ToolTip="یادآوری در اجرای بعدی برنامه"/>
+      </Grid>
+    </Border>
+  </Grid>
+  <Grid Name="Overlay" Visibility="Collapsed" Background="#B508080F">
+    <Border Name="Dialog" Style="{StaticResource Card}" Background="#1C1C29" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Width="494" Padding="26" FlowDirection="RightToLeft" KeyboardNavigation.TabNavigation="Cycle">
+      <StackPanel>
+        <Grid Margin="0,0,0,18">
+          <TextBlock Name="DialogTitle" Style="{StaticResource Heading}" HorizontalAlignment="Left"/>
+          <Button Name="Dismiss" Style="{StaticResource IconButton}" HorizontalAlignment="Right" ToolTip="بستن" AutomationProperties.Name="بستن پنجره">
+            <Path Style="{StaticResource LineIcon}" Data="M1,1 L13,13 M13,1 L1,13"/>
+          </Button>
+        </Grid>
+        <Grid Name="EntryTabs" Margin="0,0,0,13" Visibility="Collapsed">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Button Name="LinkTab" Content="لینک یا اشتراک"/>
+          <Button Name="ManualTab" Grid.Column="2" Content="ورود دستی"/>
+        </Grid>
+        <StackPanel Name="ManualPanel" Visibility="Collapsed">
+          <ScrollViewer Name="ManualScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="346">
+            <UniformGrid Name="Fields" Columns="2"/>
+          </ScrollViewer>
+          <TextBlock Name="ManualError" Style="{StaticResource Hint}" Foreground="#FFAEBA" Margin="0,7,0,0"/>
+          <Button Name="SaveManual" Content="ذخیرهٔ سرور" Background="{StaticResource Primary}" FontWeight="Bold" Margin="0,12,0,0"/>
+        </StackPanel>
+        <StackPanel Name="ImportPanel" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Hint}" Text="لینک اشتراک یا لینک‌های سرور را وارد کنید. هر لینک را در یک خط بگذارید."/>
+          <TextBox Name="Links" IsUndoEnabled="False" AutomationProperties.Name="لینک سرور یا اشتراک" FlowDirection="LeftToRight" Height="136" Margin="0,14,0,12" VerticalContentAlignment="Top"
+                   TextWrapping="Wrap" FontFamily="Segoe UI" AcceptsReturn="True" MaxLength="1048576" VerticalScrollBarVisibility="Auto"/>
+          <Grid>
+            <Button Name="Import" Content="افزودن به فهرست" FontWeight="Bold" Background="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="164"/>
+            <Button Name="Paste" Content="جای‌گذاری از حافظه" HorizontalAlignment="Right"/>
+          </Grid>
+          <TextBlock Name="ImportMessage" Style="{StaticResource Hint}" Foreground="#FEA5BD" Margin="0,10,0,0"/>
+        </StackPanel>
+        <StackPanel Name="SettingsPanel" Visibility="Collapsed">
+          <TextBlock Text="انتخاب مسیر" FontWeight="Bold" Margin="0,0,0,8"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button Name="IranDefault" Content="ایران مستقیم، بقیه پراکسی" FontSize="14" Padding="2,10"/>
+            <Button Name="ProxyDefault" Grid.Column="2" Content="همه با پراکسی" Padding="8,10"/>
+            <Button Name="DirectDefault" Grid.Column="4" Content="فقط فهرست پراکسی" Padding="8,10"/>
+          </Grid>
+          <TextBlock Name="RoutingHint" Style="{StaticResource Hint}" Margin="0,8,0,18"/>
+          <TextBlock Text="قوانین دلخواه" FontWeight="Bold"/>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,10" Text="هر خط یک دامنه، آی‌پی یا محدوده. نام سایت را بدون https:// و مسیر صفحه بنویسید."/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid.Resources>
+              <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Height" Value="114"/>
+                <Setter Property="MaxLength" Value="8192"/>
+                <Setter Property="IsUndoEnabled" Value="False"/>
+                <Setter Property="AcceptsReturn" Value="True"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FlowDirection" Value="LeftToRight"/>
+                <Setter Property="VerticalContentAlignment" Value="Top"/>
+                <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+              </Style>
+              <Style x:Key="RuleExample" TargetType="TextBlock">
+                <Setter Property="IsHitTestVisible" Value="False"/>
+                <Setter Property="FlowDirection" Value="LeftToRight"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="LineHeight" Value="24"/>
+                <Setter Property="Foreground" Value="#9695AF"/>
+                <Setter Property="Margin" Value="13,10"/>
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text}" Value="">
+                    <Setter Property="Visibility" Value="Visible"/>
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Grid.Resources>
+            <StackPanel>
+              <TextBlock Text="مستقیم" Foreground="#7EE6C4" Margin="3,0,0,6"/>
+              <Grid DataContext="{Binding ElementName=RouteDirect}">
+                <TextBox Name="RouteDirect" AutomationProperties.Name="فهرست اتصال مستقیم" AutomationProperties.HelpText="مثلاً example.ir، هر خط یک قانون"/>
+                <TextBlock Name="DirectExample" Style="{StaticResource RuleExample}" Text="example.ir&#10;192.0.2.10&#10;192.0.2.0/24"/>
+              </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="پراکسی" Foreground="#BCBAFF" Margin="3,0,0,6"/>
+              <Grid DataContext="{Binding ElementName=RouteProxy}">
+                <TextBox Name="RouteProxy" AutomationProperties.Name="فهرست پراکسی" AutomationProperties.HelpText="مثلاً video.example.org، هر خط یک قانون"/>
+                <TextBlock Name="ProxyExample" Style="{StaticResource RuleExample}" Text="video.example.org&#10;198.51.100.20&#10;198.51.100.0/24"/>
+              </Grid>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+              <TextBlock Text="مسدود" Foreground="#FFADBE" Margin="3,0,0,6"/>
+              <Grid DataContext="{Binding ElementName=RouteBlock}">
+                <TextBox Name="RouteBlock" AutomationProperties.Name="فهرست مسدود" AutomationProperties.HelpText="مثلاً ads.example.com، هر خط یک قانون"/>
+                <TextBlock Name="BlockExample" Style="{StaticResource RuleExample}" Text="ads.example.com&#10;203.0.113.30&#10;203.0.113.0/24"/>
+              </Grid>
+            </StackPanel>
+          </Grid>
+          <TextBlock Style="{StaticResource Hint}" Margin="0,9,0,0" Text="نمونه‌های کم‌رنگ ذخیره نمی‌شوند. قوانین شما از اتصال بعدی روی دامنه و زیردامنه‌های آن اعمال می‌شوند."/>
+          <TextBlock Name="RouteError" Style="{StaticResource Hint}" Foreground="#FFAEBA" Margin="0,6,0,0" Visibility="Collapsed"/>
+          <Grid Margin="0,14,0,0">
+            <Button Name="SaveRouting" Content="ذخیرهٔ تنظیمات" FontWeight="Bold" Background="{StaticResource Primary}" HorizontalAlignment="Left" MinWidth="170"/>
+            <Button Name="ResetRouting" Content="بازگشت به پیش‌فرض" HorizontalAlignment="Right"/>
+          </Grid>
+        </StackPanel>
+        <StackPanel Name="DiagnosticPanel" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Hint}" Text="ساعت، نام سرور و دسترسی به درگاه را جداگانه بررسی کنید." Margin="0,0,0,15"/>
+          <Grid Margin="0,6">
+            <Path Style="{StaticResource LineIcon}" HorizontalAlignment="Left" Data="M21,11 A10,10 0 1 1 1,11 A10,10 0 1 1 21,11 M11,5 V11 L15,14" Stroke="#ADA8FF"/>
+            <TextBlock Text="ساعت ویندوز" Margin="35,0,0,0" VerticalAlignment="Center"/>
+            <Button Name="Time" HorizontalAlignment="Right" Width="144" Content="همگام‌سازی"/>
+          </Grid>
+          <Grid Margin="0,6">
+            <Path Style="{StaticResource LineIcon}" HorizontalAlignment="Left" Data="M21,11 A10,10 0 1 1 1,11 A10,10 0 1 1 21,11 M1,11 H21 M11,1 Q3,11 11,21 Q19,11 11,1" Stroke="#ADA8FF"/>
+            <TextBlock Text="دی‌ان‌اس سرور" Margin="35,0,0,0" VerticalAlignment="Center"/>
+            <Button Name="Dns" HorizontalAlignment="Right" Width="144" Content="بررسی و ترمیم"/>
+          </Grid>
+          <Grid Margin="0,6">
+            <Path Style="{StaticResource LineIcon}" HorizontalAlignment="Left" Data="M10,0 L19,4 V11 Q19,18 10,22 Q1,18 1,11 V4 Z M6,11 L9,14 L15,8" Stroke="#ADA8FF"/>
+            <TextBlock Text="فایروال و مسیر سرور" Margin="35,0,0,0" VerticalAlignment="Center"/>
+            <Button Name="Firewall" HorizontalAlignment="Right" Width="144" Content="آزمون مسیر"/>
+          </Grid>
+          <Grid Margin="0,6">
+            <Path Style="{StaticResource LineIcon}" HorizontalAlignment="Left" Data="M0,11 H5 L9,2 L14,19 L17,11 H22" Stroke="#ADA8FF"/>
+            <TextBlock Text="اتصال پراکسی" Margin="35,0,0,0" VerticalAlignment="Center"/>
+            <Button Name="Probe" HorizontalAlignment="Right" Width="144" Content="آزمون پراکسی"/>
+          </Grid>
+          <CheckBox Name="AutoClock" IsChecked="False" Margin="0,16,0,18" Foreground="#E3E3F6" Content="همگام‌سازی ساعت ویندوز برای اتصال‌های بدون ساعت داخلی" VerticalContentAlignment="Center"/>
+          <Border CornerRadius="14" Padding="15" Background="#12121C" BorderBrush="#37364A" BorderThickness="1">
+            <StackPanel>
+              <TextBlock Text="نتیجهٔ بررسی" FontWeight="Bold" Foreground="#BCBAFF"/>
+              <TextBlock Name="Report" Style="{StaticResource Hint}" Text="هنوز بررسی انجام نشده است." Margin="0,5,0,0"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Name="UpdatePanel" Visibility="Collapsed">
+          <Border Background="#13131E" CornerRadius="15" Padding="18,15" BorderBrush="#37364A" BorderThickness="1">
+            <StackPanel>
+              <TextBlock Name="InstalledVersion" Foreground="{StaticResource Muted}"/>
+              <TextBlock Name="UpdateResult" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="17" FontWeight="Bold" Foreground="#D5D3FF"/>
+              <ProgressBar Name="DownloadProgress" Visibility="Collapsed" Height="5" Background="#292940" Foreground="#817DFF" Margin="0,14,0,0"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="فایل نسخهٔ جدید پیش از نصب بررسی می‌شود. با زدن «نصب و بازگشایی» اتصال قطع می‌شود و برنامه دوباره باز خواهد شد." Style="{StaticResource Hint}" Margin="0,12,0,16"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Button Name="InstallButton" Content="دانلود نسخهٔ جدید" Background="{StaticResource Primary}"/>
+            <Button Name="CheckUpdate" Grid.Column="2" Content="بررسی دوباره"/>
+          </Grid>
+        </StackPanel>
+        <StackPanel Name="QRPanel" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Hint}" Text="این کد حاوی اطلاعات اتصال شماست. فقط با افراد مطمئن به اشتراک بگذارید." Margin="0,0,0,16"/>
+          <Image Name="QRBitmap" Width="310" Height="310" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+        </StackPanel>
+        <StackPanel Name="AboutPanel" Visibility="Collapsed">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Rectangle Name="AboutLogo" FlowDirection="LeftToRight" Width="51" Height="51" RadiusX="11" RadiusY="11" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Og CONECT"/>
+            <TextBlock Grid.Column="1" Margin="13,0" VerticalAlignment="Center" Text="Og CONECT"
+                       FlowDirection="LeftToRight" HorizontalAlignment="Left" FontFamily="Segoe UI Semibold" FontSize="22"/>
+            <Border Grid.Column="2" Background="#333155" Padding="12,5" CornerRadius="9" VerticalAlignment="Center">
+              <TextBlock Name="AppVersion" Foreground="#D5D3FF" FontSize="14"/>
+            </Border>
+          </Grid>
+          <TextBlock Margin="0,10,0,11" TextWrapping="Wrap" LineHeight="24" Foreground="#DBDBE9"
+                     Text="با Og CONECT سرورها و اشتراک‌هایتان را در ویندوز مدیریت کنید، پینگ بگیرید و مسیر اتصال را انتخاب کنید."/>
+          <Button Name="ReadGuide" Content="راهنمای Og CONECT" Padding="6,7" ToolTip="راهنمای استفاده از برنامه"/>
+          <Button Name="OpenLicenses" Content="مجوزها و کد منبع" Margin="0,6,0,0" Padding="6,4" Foreground="#B7C7E9" FontSize="13" Background="Transparent"/>
+          <Border CornerRadius="15" Padding="17,12" Background="#13131E" BorderBrush="#37364A" BorderThickness="1" Margin="0,10,0,0">
+            <StackPanel>
+              <TextBlock Text="گزارش پشتیبانی Og CONECT" FontSize="16" FontWeight="Bold" Foreground="#C0BDFF"/>
+              <TextBlock Text="فقط اطلاعات زیر کپی می‌شود." Style="{StaticResource Hint}" Margin="0,3,0,8"/>
+              <TextBlock Name="SupportPreview" LineHeight="23" Foreground="#E6E6F3" FontSize="14"/>
+              <Button Name="CopySupport" Background="{StaticResource Primary}" FontWeight="Bold" Content="کپی گزارش پشتیبانی" Margin="0,12,0,0"/>
+            </StackPanel>
+          </Border>
+          <TextBlock Name="AboutMessage" Style="{StaticResource Hint}" MinHeight="22" Margin="0,6,0,0" Foreground="#CECCFF"/>
+        </StackPanel>
+        <StackPanel Name="ManagerPanel" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource Hint}" Text="با حذف یک اشتراک، سرورهای همان اشتراک هم حذف می‌شوند."/>
+          <ListBox Name="Sources" AutomationProperties.Name="فهرست اشتراک‌ها" Margin="0,14" Height="180"/>
+          <Button Name="DeleteSource" Content="حذف اشتراک انتخاب‌شده" Foreground="#FFB6C8" HorizontalAlignment="Right"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Grid>
+

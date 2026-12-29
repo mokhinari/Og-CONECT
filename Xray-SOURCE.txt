@@ -1,0 +1,10 @@
+Og CONECT distributes the unmodified Xray-core executables from
+XTLS/Xray-core v26.12.22, released under the Mozilla Public License 2.0.
+
+Release (Xray-windows-64.zip):
+https://github.com/XTLS/Xray-core/releases/tag/v26.12.22
+
+Corresponding source for this release:
+https://github.com/XTLS/Xray-core/tree/v26.12.22
+
+See LICENSE-Xray.txt for the license text.
