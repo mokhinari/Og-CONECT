@@ -272,7 +272,7 @@
                 ToolTip="بررسی و نصب نسخهٔ جدید" AutomationProperties.Name="به‌روزرسانی">
           <StackPanel Orientation="Horizontal">
             <Path Style="{StaticResource LineIcon}" Stroke="#ABA6FF" Data="M10,1 V14 M5,9 L10,14 L15,9 M1,14 V19 H19 V14"/>
-            <TextBlock Text="به‌روزرسانی" Margin="9,0,0,0"/>
+            <TextBlock Text="به‌روزرسانی برنامه" Margin="9,0,0,0"/>
           </StackPanel>
         </Button>
       </StackPanel>
@@ -354,7 +354,7 @@
             <Button Name="QuickPaste" Content="افزودن و اتصال" Background="{StaticResource Primary}" FontWeight="Bold" Padding="14,6" ToolTip="خواندن لینک کپی‌شده و اتصال به اولین سرور"/>
             <Button Name="OpenImport" Content="افزودن  ＋" Margin="6,0,0,0" Padding="12,6" ToolTip="لینک اشتراک یا ورود دستی"/>
             <Button Name="ScanQR" Content="▦  QR" FontFamily="Segoe UI Semibold" Padding="11,5" Margin="6,0,0,0" ToolTip="خواندن کد QR از فایل تصویر"/>
-            <Button Name="Refresh" Content="↻" FontSize="19" Padding="10,0" Margin="6,0,0,0" ToolTip="تازه‌سازی اشتراک‌ها"/>
+
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
               <Border CornerRadius="7" Margin="0,0,9,0" Background="#273658" Padding="9,0"><TextBlock Name="ServerCount" Foreground="#A4DDFF"/></Border>
               <TextBlock Text="سرورها" Style="{StaticResource Heading}" FontSize="20"/>
@@ -366,7 +366,15 @@
           </Grid>
           
           </DockPanel>
-          <StackPanel Name="Filters" Grid.Row="1" Margin="0,2,4,9">
+          <StackPanel Grid.Row="1">
+          <Border Name="QuotaBar" Visibility="Collapsed" CornerRadius="9" Background="#162C43" Margin="0,2,4,8" Padding="9,6">
+            <DockPanel>
+              <Button Name="Refresh" Content="↻  به‌روزرسانی اشتراک" Padding="11,4" FontSize="13" Background="#214763" Foreground="#A0F6F1" ToolTip="تازه‌سازی تمام اشتراک‌ها بدون قطع اتصال"/>
+              <ProgressBar Name="UsageBar" Width="66" Height="6" Margin="12,0" Maximum="100" Foreground="#50D6C2" Background="#304C67" BorderThickness="0"/>
+              <TextBlock Name="UsageLine" FlowDirection="RightToLeft" VerticalAlignment="Center" Margin="10,0,4,0" FontSize="13" TextWrapping="Wrap" Foreground="#D5EEFF"/>
+            </DockPanel>
+          </Border>
+          <StackPanel Name="Filters" Margin="0,2,4,9">
             <Grid>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" FlowDirection="RightToLeft">
                 <Button Name="AllRows" Content="همه" Padding="13,4" FontSize="13"/>
@@ -382,6 +390,7 @@
                 <Button Name="SpeedTest" Content="تست سرعت" Padding="9,4" FontSize="13" ToolTip="پس از اتصال، دانلود و آپلود با کلادفلر سنجیده می‌شود. مصرف حدود ۱۲ مگابایت." ToolTipService.ShowOnDisabled="True"/>
               </StackPanel>
             </Grid>
+          </StackPanel>
           </StackPanel>
           <Grid Grid.Row="2">
           <ListBox Name="Servers" SelectionMode="Extended" AutomationProperties.Name="فهرست سرورها">
@@ -636,7 +645,11 @@
         </StackPanel>
         <StackPanel Name="ManagerPanel" Visibility="Collapsed">
           <TextBlock Style="{StaticResource Hint}" Text="با حذف یک اشتراک، سرورهای همان اشتراک هم حذف می‌شوند."/>
-          <ListBox Name="Sources" AutomationProperties.Name="فهرست اشتراک‌ها" Margin="0,14" Height="180"/>
+          <ListBox Name="Sources" AutomationProperties.Name="فهرست اشتراک‌ها" Margin="0,14" Height="226">
+            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="13" FlowDirection="RightToLeft" Foreground="#D1E3FF" LineHeight="23"/></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Button Name="RefreshSource" Content="به‌روزرسانی اشتراک انتخابی" Margin="0,0,0,8" Background="{StaticResource Primary}"/>
+          <TextBlock Name="ManagerResult" Style="{StaticResource Hint}" Margin="0,0,0,8"/>
           <Button Name="DeleteSource" Content="حذف اشتراک انتخاب‌شده" Foreground="#FFB6C8" HorizontalAlignment="Right"/>
         </StackPanel>
       </StackPanel>

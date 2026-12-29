@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 namespace OgConect {
  internal static class Bundle {
-  internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OGSConnect","1.3.0")+Path.DirectorySeparatorChar;
+  internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OGSConnect","1.3.1")+Path.DirectorySeparatorChar;
   internal static void Prepare() {
    var clock=ProxyEngine.ClockCore;
    Directory.CreateDirectory(Path.GetDirectoryName(clock));

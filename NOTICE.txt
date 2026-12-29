@@ -1,4 +1,4 @@
-Og CONECT 1.3.0 - modified 2026-12-29 from https://github.com/aliasgari-ka/UD-connect 0.3.14 (GPL-3.0).
+Og CONECT 1.3.1 - modified 2026-12-29 from https://github.com/aliasgari-ka/UD-connect 0.3.14 (GPL-3.0).
 Changes in Dashboard.xaml, Dashboard.cs, MainWindow.cs, Main.cs, Engine.cs, EngineNative.cs, ProfileStore.cs and Xray-SOURCE.txt:
 Simplified Persian interface, clipboard import & connect, separate profiles, no upstream update checks, optional clock sync, no automatic DNS repairs, packaged x64 core. Independent single-instance lock, proxy journal and conflict check in WindowsIntegration.cs. No affiliation implied.
 Build on Windows x64 with Python 3 and .NET Framework 4.8 using python build.py. Place the verified extracted Xray-windows-64.zip files in a sibling folder named core, or pass that folder as the first argument.

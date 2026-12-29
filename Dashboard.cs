@@ -217,6 +217,10 @@ namespace OgConect
             Find<Button>("PingServers").Click += async (sender, e) => await PingServersAsync();
             Find<Button>("SpeedTest").Click += async (sender, e) => await SpeedTestAsync();
             Find<Button>("Remove").Click += (sender, e) => RemoveProfile();
+            Find<Button>("RefreshSource").Click += async (s,e)=>{
+                int index=Find<ListBox>("Sources").SelectedIndex;
+                if(index>=0 && index<sourceKeys.Length)await RefreshSubscriptions(sourceKeys[index]);
+            };
             Find<Button>("Manage").Click += (sender, e) => OpenManager();
             Find<ListBox>("Sources").SelectionChanged += (sender, e) => UpdateControls();
             Find<Button>("DeleteSource").Click += (sender, e) => RemoveSubscription();
@@ -270,6 +274,7 @@ namespace OgConect
             try { WindowsIntegration.RecoverProxy(); }
             catch { proxyNeedsRecovery = true; Notify("بازیابی تنظیمات پراکسی انجام نشد."); }
             LoadFavorites();
+            LoadQuotas();
             try { groups = ProfileStore.Load(); }
             catch { storeUnreadable = true; Notify("فهرست قبلی خوانده نشد. تغییرات این نشست موقت است."); }
             try { routing = ProfileStore.LoadRouting(); }
@@ -486,20 +491,27 @@ namespace OgConect
             return new string(number.ToString(CultureInfo.InvariantCulture).Select(n => (char)('۰' + n - '0')).ToArray());
         }
 
-        private void OpenManager()
+        private void FillSources()
         {
-            if (busy || connected) return;
             sourceKeys = groups.Keys.Where(key => key.Length > 0).ToArray();
             var list = Find<ListBox>("Sources");
             list.ItemsSource = sourceKeys.Select((source, i) =>
-                string.Format("اشتراک {0}   ·   {1}   ·   {2} سرور", Persian(i + 1), new Uri(source).IdnHost, Persian(groups[source].Count))).ToList();
-            list.SelectedIndex = -1;
+                string.Format("اشتراک {0}   ·   {1}   ·   {2} سرور", Persian(i + 1), new Uri(source).IdnHost, Persian(groups[source].Count)) + Environment.NewLine + QuotaText(source,true)).ToList();
+        }
+
+        private void OpenManager()
+        {
+            if(busy)return;
+            FillSources();
+            Find<TextBlock>("ManagerResult").Text="";
+            Find<ListBox>("Sources").SelectedIndex=sourceKeys.Length>0?0:-1;
             ShowPanel("ManagerPanel", "مدیریت اشتراک‌ها");
             UpdateControls();
         }
 
         private void RemoveSubscription()
         {
+            if(busy || connected)return;
             int index = Find<ListBox>("Sources").SelectedIndex;
             if (index < 0 || index >= sourceKeys.Length || busy || connected) return;
             groups.Remove(sourceKeys[index]);
@@ -550,8 +562,10 @@ namespace OgConect
             Find<Button>("Remove").Visibility = hasProfile ? Visibility.Visible : Visibility.Collapsed;
             Find<Button>("Import").IsEnabled = unlocked;
             Find<Button>("Paste").IsEnabled = unlocked;
-            Find<Button>("Refresh").IsEnabled = unlocked && hasSources;
-            Find<Button>("Manage").IsEnabled = unlocked && hasSources;
+            Find<Button>("Refresh").IsEnabled = !busy && hasSources;
+            Find<Button>("RefreshSource").IsEnabled = !busy && Find<ListBox>("Sources").SelectedIndex>=0;
+            ShowQuota();
+            Find<Button>("Manage").IsEnabled = !busy && hasSources;
             Find<Button>("DeleteSource").IsEnabled = unlocked && Find<ListBox>("Sources").SelectedIndex >= 0;
             Find<Button>("Remove").IsEnabled = unlocked && hasProfile;
             Find<Button>("Edit").IsEnabled = unlocked && servers.SelectedItems.Count==1 && ((ServerRow)servers.SelectedItem).Manual;

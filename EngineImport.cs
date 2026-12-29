@@ -51,6 +51,7 @@ namespace OgConect
         public List<Profile> Profiles { get; private set; }
         public int Rejected { get; internal set; }
         public int Unsupported { get; internal set; }
+        internal Quota Usage {get;set;}
 
         internal ImportResult()
         {
@@ -223,7 +224,9 @@ namespace OgConect
                                     throw new InvalidOperationException("The subscription is too large.");
                                 content.Write(buffer, 0, count);
                             }
-                            return Parse(StrictUtf8.GetString(content.GetBuffer(), 0, (int)content.Length));
+                            var result=Parse(StrictUtf8.GetString(content.GetBuffer(), 0, (int)content.Length));
+                            result.Usage=Quota.From(response);
+                            return result;
                         }
                     }
                 }

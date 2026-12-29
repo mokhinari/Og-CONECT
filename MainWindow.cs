@@ -68,7 +68,7 @@ namespace OgConect
                 ImportResult result = await Task.Run(() => ProfileImporter.ImportAsync(entry));
                 if (result.Profiles.Count > 0)
                 {
-                    if (subscription) groups[entry] = result.Profiles;
+                    if (subscription) { groups[entry] = result.Profiles; quotas[SourceId(entry)]=result.Usage??Quota.Parse(null); }
                     else
                     {
                         List<Profile> direct;
@@ -104,10 +104,10 @@ namespace OgConect
             if (autoConnect && !closeRequested && !connected) await ToggleConnection();
         }
 
-        private async Task RefreshSubscriptions()
+        private async Task RefreshSubscriptions(string only=null)
         {
-            if (busy || connected) return;
-            string[] sources = groups.Keys.Where(key => key.Length > 0).ToArray();
+            if (busy) return;
+            string[] sources = groups.Keys.Where(key => key.Length > 0 && (only==null || only==key)).ToArray();
             if (sources.Length == 0) return;
             busy = true;
             Notify("در حال تازه‌سازی اشتراک‌ها…");
@@ -126,6 +126,7 @@ namespace OgConect
                     foreach (var item in await Task.WhenAll(batch))
                     {
                         if (item.Result == null) continue;
+                        if(item.Result.Usage!=null)quotas[SourceId(item.Source)]=item.Result.Usage;
                         rejected += item.Result.Rejected;
                         if (item.Result.Profiles.Count == 0) continue;
                         groups[item.Source] = item.Result.Profiles;
@@ -134,6 +135,14 @@ namespace OgConect
                 }
                 feedback.Text = string.Format("{0} از {1} اشتراک تازه شد. {2} ورودی رد شد.", updated, sources.Length, rejected);
                 if (updated > 0) { DisplayProfiles(); SaveProfiles(); }
+                else { SaveQuotas(); Notify("فهرست تازه‌ای دریافت نشد. سرورهای قبلی حفظ شدند."); }
+                if(Find<System.Windows.Controls.StackPanel>("ManagerPanel").IsVisible){
+                    var list=Find<System.Windows.Controls.ListBox>("Sources");
+                    int index=list.SelectedIndex;
+                    FillSources();
+                    list.SelectedIndex=index;
+                    Find<System.Windows.Controls.TextBlock>("ManagerResult").Text=feedback.Text;
+                }
             }
             finally { FinishOperation(); }
         }
@@ -162,7 +171,7 @@ namespace OgConect
                 Notify("فهرست قبلی خوانده نشد. تغییرات این نشست موقت است.");
                 return;
             }
-            try { ProfileStore.Save(groups); }
+            try { ProfileStore.Save(groups); SaveQuotas(); }
             catch { Notify("تغییرات فهرست فقط برای این نشست اعمال شد. ذخیرهٔ محلی انجام نشد."); }
         }
 
@@ -402,3 +411,4 @@ namespace OgConect
 
     }
 }
+
