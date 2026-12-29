@@ -242,6 +242,7 @@ namespace OgConect
                 }
                 connectedRow = CurrentRow;
                 connected = true;
+                MarkConnected();
                 SetState("متصل", tunnelMode?"تونل سراسری فعال است.":"پراکسی ویندوز فعال است.", green);
             }
             catch
@@ -286,6 +287,7 @@ namespace OgConect
                 if (connected && changed)
                 {
                     connectedRow = target;
+                    MarkConnected();
                     duration.Restart();
                     Filter(target.Profile);
                     report.Text = "مسیر سرور جدید تأیید شد.";
@@ -325,6 +327,7 @@ namespace OgConect
             bool wasConnected = connected;
             var selected = Selected;
             connected = false;
+            ResetMeter();
             connectedRow = null;
             if (wasConnected) Filter(selected);
             SetState("قطع", proxyNeedsRecovery ? "بازیابی پراکسی نیاز به بررسی دارد." : tunnelMode?"تونل قطع شد.":"تنظیمات پراکسی برنامه برداشته شد.", muted);

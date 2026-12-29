@@ -72,6 +72,19 @@ namespace OgConect
             }, TaskScheduler.Default);
         }
 
+        private long totalUp,totalDown;
+        internal long TotalUp {get{return Interlocked.Read(ref totalUp);}}
+        internal long TotalDown {get{return Interlocked.Read(ref totalDown);}}
+        private async Task Relay(NetworkStream input,NetworkStream output,bool sending)
+        {
+            var buffer=new byte[65536];
+            int count;
+            while((count=await input.ReadAsync(buffer,0,buffer.Length).ConfigureAwait(false))!=0){
+                await output.WriteAsync(buffer,0,count).ConfigureAwait(false);
+                if(sending)Interlocked.Add(ref totalUp,count);
+                else Interlocked.Add(ref totalDown,count);
+            }
+        }
         private async Task HandleAsync(TcpClient client)
         {
             using (client)
@@ -104,13 +117,14 @@ namespace OgConect
                     await core.ConnectAsync(IPAddress.Loopback, target.Port).ConfigureAwait(false);
                     if (!NativeCore.OwnsLoopbackListener(target.Pid, target.Port)) return;
                     destination = core.GetStream();
+                    Interlocked.Add(ref totalUp,size);
                     if(size+target.Authorization.Length>buffer.Length)Array.Resize(ref buffer,size+target.Authorization.Length);
                     Buffer.BlockCopy(buffer,lineEnd+1,buffer,lineEnd+1+target.Authorization.Length,size-lineEnd-1);
                     Buffer.BlockCopy(target.Authorization,0,buffer,lineEnd+1,target.Authorization.Length);
                     await destination.WriteAsync(buffer,0,size+target.Authorization.Length).ConfigureAwait(false);
                 }
-                Task upload = source.CopyToAsync(destination, 65536);
-                Task download = destination.CopyToAsync(source, 65536);
+                Task upload = Relay(source,destination,true);
+                Task download = Relay(destination,source,false);
                 Task first = await Task.WhenAny(upload, download).ConfigureAwait(false);
                 if (first == upload && !upload.IsFaulted)
                 {

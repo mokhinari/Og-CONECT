@@ -41,6 +41,14 @@ namespace OgConect
             get { lock (gate) { return active == null || active.Gateway == null ? 0 : active.Gateway.Port; } }
         }
 
+        internal void Totals(out long down,out long up)
+        {
+            lock(gate){
+                var gateway=active==null?null:active.Gateway;
+                down=gateway==null?0:gateway.TotalDown;
+                up=gateway==null?0:gateway.TotalUp;
+            }
+        }
         public bool IsRunning
         {
             get { lock (gate) { return active != null && !active.Process.HasExited && active.Gateway != null && active.Gateway.IsListening; } }

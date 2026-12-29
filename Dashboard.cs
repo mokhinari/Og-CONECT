@@ -261,6 +261,7 @@ namespace OgConect
                     SetState("اتصال قطع شد", "هسته متوقف شد. برای اتصال دوباره تلاش کنید.", danger);
                 }
                 ShowDuration();
+                TickMeter();
             };
         }
 
@@ -275,6 +276,7 @@ namespace OgConect
             catch { routing = null; Notify("مسیریابی خوانده نشد. تنظیمات را بررسی و دوباره ذخیره کنید."); }
             DisplayProfiles();
             SetCategory("AllRows", Selected);
+            SetupDesktop();
             watchdog.Start();
             StartUpdateChecks();
         }
@@ -582,6 +584,7 @@ namespace OgConect
             ShowDuration();
             ShowUpdateNotice();
             UpdateLibrary();
+            RefreshTray();
             DrawWave();
         }
 
@@ -598,22 +601,6 @@ namespace OgConect
             var glow = Find<GradientStop>("Glow");
             glow.Color = connected ? Color.FromArgb(168, 9, 151, 129) : Color.FromArgb(170, 80, 69, 229);
             Find<Ellipse>("Pulse").Stroke = stroke;
-            for (int i = 0; i < 22; i++)
-            {
-                double t = i / 21.0;
-                var curve = new StreamGeometry();
-                using (var path = curve.Open())
-                {
-                    path.BeginFigure(new Point(0, height * (0.47 + 0.23 * t)), false, false);
-                    path.BezierTo(new Point(width * 0.24, height * (0.35 - 0.14 * t)),
-                        new Point(width * 0.25, height * (0.73 - 0.26 * t)), new Point(width * 0.5, height * 0.53), true, true);
-                    path.BezierTo(new Point(width * 0.71, height * (0.28 + 0.30 * t)),
-                        new Point(width * 0.81, height * (0.68 + 0.17 * t)), new Point(width, height * (0.34 + 0.18 * t)), true, true);
-                }
-                curve.Freeze();
-                wave.Children.Add(new System.Windows.Shapes.Path { Data = curve, Stroke = stroke, StrokeThickness = 0.9,
-                    Opacity = 0.11 + 0.34 * Math.Sin(t * Math.PI) });
-            }
         }
     }
 }

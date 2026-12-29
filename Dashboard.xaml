@@ -318,11 +318,14 @@
           </StackPanel>
           <Grid Margin="24,16,24,14">
             <Grid.ColumnDefinitions><ColumnDefinition Width="138"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-            <Canvas Name="Wave" Opacity="0.5" IsHitTestVisible="False" Margin="0,58,0,0" ClipToBounds="True"/>
-            <StackPanel VerticalAlignment="Center" Margin="0,0,0,16">
+            <Canvas Name="Wave" IsHitTestVisible="False" Margin="0,52,0,22" ClipToBounds="True"/>
+            <StackPanel VerticalAlignment="Top">
               <TextBlock Text="مدت اتصال" HorizontalAlignment="Center" Style="{StaticResource Hint}"/>
-              <TextBlock Name="Elapsed" Text="00:00:00" FontFamily="Consolas" FontWeight="Bold" Foreground="#7EF5FF" FontSize="23" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+              <TextBlock Name="Elapsed" Text="00:00:00" FontFamily="Consolas" FontWeight="Bold" Foreground="#7EF5FF" FontSize="22" HorizontalAlignment="Center" Margin="0,1,0,0"/>
             </StackPanel>
+            <Viewbox StretchDirection="DownOnly" VerticalAlignment="Bottom" ToolTip="نرخ تقریبی دریافت و ارسال در این اتصال">
+              <StackPanel Orientation="Horizontal"><TextBlock Name="RateDown" Text="↓  —" Foreground="#68F2E2" FontFamily="Segoe UI Semibold" FontSize="12"/><TextBlock Name="RateUp" Text="↑  —" Foreground="#BBB4FF" FontFamily="Segoe UI Semibold" Margin="12,0,0,0" FontSize="12"/></StackPanel>
+            </Viewbox>
             <Border Grid.Column="1" BorderBrush="#425071" BorderThickness="1,0,1,0" Margin="14,14,0,14" Padding="12,0">
               <StackPanel VerticalAlignment="Center" FlowDirection="RightToLeft">
                 <TextBlock Text="سرور انتخاب‌شده" Style="{StaticResource Hint}"/>
